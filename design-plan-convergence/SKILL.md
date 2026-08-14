@@ -75,6 +75,50 @@ snapshot and boundary version
 chains, not the whole repository. Verify current facts from code, configuration,
 tests, CI, or runtime evidence; do not infer them from target documents.
 
+## Run the OpenSpec preflight
+
+For an artifact set governed by OpenSpec delta semantics, run this mechanical
+preflight before the general gate lenses:
+
+1. Resolve the current change, authoritative OpenSpec root, governing format,
+   and snapshot. For a standard repo-local change, run the read-only validator:
+   `openspec validate <change> --type change --strict --no-interactive`. If
+   governing rules or a selected store require another exact command, use that
+   command instead.
+2. Parse delta operation and Requirement headings. For every `MODIFIED` or
+   `REMOVED` Requirement, locate its Requirement heading in the authoritative
+   main spec using OpenSpec's canonical normalized-header matching. An intended
+   rename requires the format-native rename mapping. Do not substitute an
+   unanchored body search or stricter byte-for-byte matching.
+3. When a delta capability has no authoritative main spec, treat it as a new
+   capability and confirm that it uses the governing added-requirements
+   operation header; under the standard format this is `## ADDED Requirements`.
+
+Any unsuccessful mandatory validator or preflight check is at least `REQUIRED`
+and prevents READY; upgrade it to `BLOCKER` only when the normal finding contract
+requires that severity. Continue every lens whose evidence remains reliably
+readable. If a structural failure makes an artifact identity or boundary
+unreliable, mark only the affected partition `UNVERIFIED`, retain the
+corresponding finding at its classified severity, and state why.
+
+Apply this bounded textual trace only when the delta contains `MODIFIED` or
+`REMOVED` Requirements from an existing main spec:
+
+1. For each decision in the frozen change, search separately for its stable
+   identifier and exact heading or title, where present. Use the union of
+   fixed-string matches; do not derive extra search terms from prose.
+2. Treat matching Requirements as the affected candidate set and review only
+   that set for semantic contradictions with the decision.
+3. If the search has no match, report only that the bounded textual trace found
+   no explicit link. Do not claim that no impact exists.
+
+Pure `ADDED` new-capability deltas and bug fixes with no spec change skip this
+OpenSpec-specific textual trace, but never skip otherwise applicable gate
+lenses. Do not extend this adapter into inferred shared-semantic-resource or
+unmentioned-Requirement analysis. This limit scopes only the adapter's candidate
+generation; it does not suppress conflicts directly evidenced while applying
+the general lenses.
+
 ## Apply the gate lenses
 
 At `DESIGN READY`, audit:
