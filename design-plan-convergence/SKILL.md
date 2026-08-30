@@ -235,9 +235,11 @@ ledger, manifest, attestation, or report is required.
 - Upgrade an intermediate review to full after a gate, boundary, rule, profile, generation, or key mechanism changes.
 - In a standalone re-audit, perform one blind full audit on the stable repaired
   snapshot. Under `design-plan-convergence-loop`, follow its frozen cadence:
-  one final blind discovery per artifact generation, then whole-artifact
-  certification after root-preserving repairs. Do not interpret a certification
-  repair as a reason to restart blind discovery.
+  one final blind discovery per artifact generation, then mandatory closed-world
+  certification. Reuse a complete zero-blocking blind synthesis only on its
+  unchanged snapshot; after post-blind root-preserving repairs or another
+  escalation trigger, run a fresh whole-artifact consistency scan. Do not
+  interpret a certification repair as a reason to restart blind discovery.
 
 Declare READY only when:
 

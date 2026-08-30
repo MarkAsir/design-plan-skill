@@ -51,11 +51,13 @@ A second error or the hard deadline returns
 invocation and do not grant READY from coordinator review or structural
 validation alone.
 
-Repeat whole-artifact certification uses the current complexity estimate, not
-a fresh blind-discovery deadline. Time is still not completion evidence. At a
-forced session boundary, persist completed certification partitions and resume
-on the matching snapshot; do not reopen blind discovery for a root-preserving
-repair.
+Closed-world certification that reuses a sealed blind synthesis uses the
+invalidated obligations and affected decision chains as its complexity basis.
+A fresh whole-artifact scan uses the current artifact complexity estimate, not
+a new blind-discovery deadline. Time is still not completion evidence. At a
+forced session boundary, persist completed certification partitions, evidence
+basis, and any blind checkpoint digest, then resume on the matching snapshot;
+do not reopen blind discovery for a root-preserving repair.
 
 ## Coverage ledger
 
@@ -97,8 +99,9 @@ estimate, and mandatory partitions. Freeze it after initialization. Do not
 store mutable write authorization, concern acceptance, or newly resolved
 decisions in this file.
 
-`active-ledger.json` contains coverage and certification status, DERIVED proofs,
-Scenario equivalence keys, active finding identities and closure contracts,
+`active-ledger.json` contains coverage and certification status, certification
+evidence basis and any reused blind checkpoint digest, DERIVED proofs, Scenario
+equivalence keys, active finding identities and closure contracts,
 accepted/routed items, current chain IDs with source IDs, anchors, invariants,
 owners, oracles and evidence snapshots, current artifact snapshot, mutation
 hashes, discovery lineage, current L1 write authorizations and risk acceptances
@@ -141,7 +144,9 @@ After discovery is complete, resume certification from the active ledger when
 run, repository, generation, kernel, and boundary identities match and the
 artifacts match its latest snapshot. A coordinator-recorded root-preserving
 mutation advances that snapshot and invalidates certification but preserves
-discovery lineage. An unexpected mutation stops resume for boundary review.
+discovery lineage. It also prevents reuse of the earlier blind synthesis for
+the changed snapshot, so resume with a fresh whole-artifact scan. An unexpected
+mutation stops resume for boundary review.
 
 A new write authorization, concern acceptance, or justified DERIVED contract
 that leaves the Acceptance Kernel, boundary, key mechanisms, and evidence

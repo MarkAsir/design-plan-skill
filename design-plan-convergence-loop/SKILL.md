@@ -168,7 +168,8 @@ full-boundary discovery audit for the current artifact generation, then
 reconcile its finding identities on that snapshot. This is the last
 open-ended search for omitted current-gate obligations in that generation.
 Admit and repair valid findings automatically. Later root-preserving mutations
-do not repeat blind discovery; they proceed to whole-artifact certification.
+do not repeat blind discovery; they proceed to closed-world certification, with
+a fresh whole-artifact scan when the certification escalation rules require it.
 
 Use fresh independent audit context for the initial and final discovery audits
 when the runtime supports it. A modifier should be a separate role. Do not
@@ -198,21 +199,47 @@ but not the active ledger, prior chain assessments, findings, or modifier
 reports. The L1 view contains no finding identities or repair history. Reconcile
 identities only after freezing its verdict on the unchanged snapshot.
 
-### 5. Whole-artifact consistency certification
+### 5. Closed-world consistency certification
 
-After blind discovery and any resulting repair, run an independent read-only
-certification on the complete current artifact set. The certifier may read the
-Acceptance Kernel, active coverage ledger, admitted findings, current raw
-artifacts, and artifact-native validator evidence. It must not invent new review
-obligations.
+After blind discovery and any resulting repair, always run an independent
+read-only closed-world certification. The certifier may read the Acceptance
+Kernel, active coverage ledger, admitted findings, current raw artifacts, and
+artifact-native validator evidence. It must not invent new review obligations.
+Independence is from the modifier and its closure claims; it does not require a
+different read-only agent from final blind discovery. That auditor may become
+the certifier only after sealing its blind verdict and receiving the active
+ledger.
 
-Every certification must:
+Reuse the sealed blind cross-partition synthesis as global-invariant evidence
+only when all of these hold:
 
-- check all artifacts for global traceability, vocabulary, scope, state,
-  ordering, authority, compatibility, safety, and data invariants;
+- the final blind checkpoint is `COMPLETE`, with every mandatory partition and
+  cross-partition synthesis complete;
+- it admitted no new current-gate `BLOCKER` or `REQUIRED`, and every other
+  observation is validly routed;
+- the artifact snapshot, Acceptance Kernel, boundary, rules, risk profile,
+  generation, and key mechanisms are unchanged; and
+- the blind evidence is reproducibly bound to the certification snapshot.
+
+On this reuse path, do not repeat open-ended discovery or a deep
+whole-artifact scan of global invariants already covered on that snapshot.
+The certifier must still:
+
+- reconcile every prior blocking finding and its final disposition against the
+  active ledger;
 - recheck every `INVALIDATED` obligation and the complete affected decision
-  chain; and
-- bind validator evidence and the verdict to the current snapshot.
+  chain;
+- confirm that all accepted concerns and routed items remain valid; and
+- bind validator evidence, the blind checkpoint digest, and the verdict to the
+  current snapshot.
+
+Run a fresh whole-artifact consistency scan when any target artifact changed
+after the blind verdict, blind coverage or synthesis is incomplete, the kernel
+or any frozen identity above changed, certification evidence conflicts, a
+reachable `COVERAGE_ESCAPE` appears, or an applicable rule requires an
+independent second deep review. The fresh scan checks all artifacts for global
+traceability, vocabulary, scope, state, ordering, authority, compatibility,
+safety, and data invariants, then performs every closed-world check above.
 
 Return `PASS`, `FAIL_KNOWN_OBLIGATION`, or `COVERAGE_ESCAPE`. Repair a known
 failure and repeat certification without reopening blind discovery.
@@ -239,8 +266,8 @@ Return READY only when all hold on one unchanged snapshot:
 5. concerns are accepted, and watch/next-stage/out-of-scope items have a traceable disposition;
 6. no unapproved scope change or repair-created subsystem remains;
 7. blind discovery completed for the current generation; and
-8. whole-artifact certification and cross-partition synthesis passed on this
-   unchanged snapshot.
+8. closed-world certification passed on this unchanged snapshot using either a
+   valid sealed blind synthesis or a fresh whole-artifact consistency scan.
 
 Report only the active state: mode, gate, risk profile, final snapshot, modified
 paths, closures, accepted residuals, routed items, evidence status, and next

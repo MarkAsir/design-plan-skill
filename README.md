@@ -23,7 +23,10 @@ Supported document formats include:
 
 ## Core features
 
-- Multi-round convergence: initial audit → authorized remediation → impact audit → trend analysis → final blind discovery → whole-artifact certification.
+- Multi-round convergence: initial audit → authorized remediation → impact
+  audit → trend analysis → final blind discovery → closed-world certification;
+  reuse zero-blocking blind synthesis on the same snapshot and escalate to a
+  fresh whole-artifact scan only when required.
 - Checkpoint and resume: preserves minimal run state across interruptions; resumes certification from the latest ledger, restarts only an invalid blind attempt, and starts a new generation only when the kernel, rules, or review boundary changes.
 - Explicit gates: supports `DESIGN READY` and `PLAN READY` without automatically entering implementation or release gates.
 - Risk profiles: defaults to `AUTO` and also supports `LEAN` and `ASSURANCE`; deeper review is limited to high-risk slices such as security, data, compatibility, concurrency, and rollback.

@@ -11,10 +11,12 @@ coordinator
 ```
 
 When isolated agents or contexts are available, use fresh context for each
-open discovery audit. A read-only certifier may be reused for repeat
-certification because certification reads the active coverage state and is not
-blind. Never let the modifier certify its own repair. Do not create one agent
-per lens or nested supervisors.
+open discovery audit. After sealing its blind verdict, the same read-only
+auditor may receive the active ledger and continue as certifier. A read-only
+certifier may also be reused for repeat certification because certification
+reads active coverage state and is not blind. Independence is from the modifier
+and its closure claims; never let the modifier certify its own repair. Do not
+create one agent per lens or nested supervisors.
 
 If isolation is unavailable, reconstruct a blind input from raw current
 artifacts, omit historical reports, disclose the limitation, and do not claim
@@ -119,8 +121,11 @@ corresponding boundary condition.
 2. If clean and unchanged, finish.
 3. After mutation, exact-diff and affected-chain audit.
 4. One final blind discovery audit for the current generation.
-5. After blind findings and every later mutation, repeat whole-artifact
-   certification until it passes on an unchanged snapshot.
+5. Always run closed-world certification after final blind discovery. Reuse a
+   complete zero-blocking blind synthesis on the unchanged snapshot; after
+   blind findings, later mutation, incomplete coverage, or an escalation
+   trigger, run a fresh whole-artifact scan. Repeat certification until it
+   passes on an unchanged snapshot.
 
 Upgrade an intermediate review to full after a gate, boundary, rule, risk
 profile, generation, unexpected path, key mechanism, or high-severity root
@@ -173,23 +178,41 @@ discovery audit. A minimal L1-view revision that only records authorized concern
 acceptance or write authority and leaves the kernel and evidence burden
 unchanged updates the active ledger without reopening discovery.
 
-## Whole-artifact certification lifecycle
+## Closed-world certification lifecycle
 
 Store certification state in `active-ledger.json`; do not add another state
-file. The certifier reads the current artifacts, Acceptance Kernel, active
-findings, coverage obligations, and validator evidence. It checks every global
-invariant across the full artifact set and deeply rechecks invalidated
-obligations and affected decision chains.
+file. Record `certification_basis` as `REUSED_BLIND_SYNTHESIS` or
+`FRESH_WHOLE_ARTIFACT_SCAN`; when reusing blind evidence, also record the
+sealed `blind_checkpoint_digest`. The certifier reads the current artifacts,
+Acceptance Kernel, active findings, coverage obligations, and validator
+evidence.
+
+Use `REUSED_BLIND_SYNTHESIS` only when the final checkpoint and every mandatory
+partition are complete, cross-partition synthesis admitted no new current-gate
+`BLOCKER` or `REQUIRED`, all other observations are routed, the frozen
+identities and artifact snapshot are unchanged, and the synthesis is bound to
+that snapshot. Reuse it for global-invariant coverage instead of repeating
+open-ended discovery or a deep scan of the same artifacts. Independently
+reconcile prior blocking findings, deeply recheck every invalidated obligation
+and affected decision chain, confirm accepted and routed dispositions, and
+bind validator evidence to the current snapshot.
+
+Use `FRESH_WHOLE_ARTIFACT_SCAN` after any post-blind target mutation,
+incomplete blind coverage or synthesis, frozen-identity change, evidence
+conflict, reachable coverage escape, or applicable rule requiring a second
+deep review. Recheck every global invariant across the full artifact set in
+addition to the closed-world checks.
 
 Resume interrupted certification from the active ledger's latest artifact
 snapshot when run, repository, generation, kernel, and boundary identities
 match. Do not apply the blind checkpoint's snapshot or minimal L1-view digest
 to certification resume.
 
-Bind `PASS`, `FAIL_KNOWN_OBLIGATION`, or `COVERAGE_ESCAPE` to the current
-snapshot. A repair invalidates only that certification and affected coverage.
-For an escape, record the reachable counterexample, DIRECT roots, and shared
-semantic resources; canonicalize the affected contracts and add only a missing
+Bind `PASS`, `FAIL_KNOWN_OBLIGATION`, or `COVERAGE_ESCAPE`, its evidence basis,
+and any reused blind checkpoint digest to the current snapshot. A repair
+invalidates only that certification and affected coverage. For an escape,
+record the reachable counterexample, DIRECT roots, and shared semantic
+resources; canonicalize the affected contracts and add only a missing
 obligation from the frozen applicable defect classes. Change generation only
 when re-saturation changes the kernel or proves its frozen applicability wrong.
 Complete re-saturation only after all affected obligations are `PASS`, `FAIL`,

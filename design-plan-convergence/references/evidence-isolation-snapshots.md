@@ -84,8 +84,10 @@ verdict to its source snapshot.
 - After mutation, exact diff plus complete affected decision chain, siblings, removed semantics, and new mechanisms.
 - One blind final full-boundary audit on a stable standalone repaired snapshot.
 - Under `design-plan-convergence-loop`, use one final blind discovery per
-  artifact generation and repeat closed-world certification after later
-  root-preserving mutations.
+  artifact generation followed by mandatory closed-world certification. Reuse
+  a complete zero-blocking blind synthesis only on its unchanged snapshot;
+  later root-preserving mutations require a fresh whole-artifact consistency
+  scan but do not restart blind discovery.
 
 Upgrade an intermediate review to full after boundary, charter, Non-Goal, gate,
 risk profile, rule, plan generation, unexpected path, key mechanism,
