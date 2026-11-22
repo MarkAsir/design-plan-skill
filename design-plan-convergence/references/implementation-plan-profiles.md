@@ -106,6 +106,17 @@ is `REQUIRED` unless it independently meets the parent `BLOCKER` definition.
   as a family only when they share the same owner, implementation path, and
   oracle; enumerate exceptions separately.
 
+#### Declared-convention coverage
+
+Apply only when applicable rules contain process-class declarations; this is a
+conditional trigger like the bounded UI/UX profile, not a standing lens. With
+no such declarations, record `NOT_APPLICABLE` and continue. Derive the mapping
+from plan content rather than requiring boilerplate: each declared stage must
+map to a plan step (a Task/Step reference) or to an explicitly recorded
+orchestrator-held owner. A stage mapping to neither is `REQUIRED`, repaired by
+adding the step or the ownership record in the plan. Convention coverage never
+adds new process requirements; it only checks that declared ones stay visible.
+
 ### Feasibility
 
 - Modify targets and required symbols exist now or are produced earlier.

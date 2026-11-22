@@ -132,7 +132,8 @@ one defect-detecting check or an explicit later-stage owner.
 Build finite coverage obligations from:
 
 - each contract root and its applicable defect classes above;
-- each explicit shared semantic resource and its protected invariant; and
+- each shared semantic resource enumerated at boundary freeze (plus any
+  directly evidenced later) and its protected invariant; and
 - global terminology, traceability, scope, ordering, security, and data
   invariants.
 

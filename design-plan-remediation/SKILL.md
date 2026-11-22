@@ -89,6 +89,21 @@ verification. If it changes the capability boundary, Non-Goals, evidence cost,
 or can ship independently, return `DECISION REQUIRED` or propose a separate
 change.
 
+When a confirmed finding reveals a missed DIRECT landing point whose repair
+requires scope expansion (a new delta, an amended proposal capability list),
+judge and record the expansion nature before editing:
+
+1. the expansion completes the unchanged charter goal - the omission makes the
+   stated goal unreachable (cite the charter text and the causal chain, in the
+   shape of a DERIVED necessity proof) - so repair within the loop, update the
+   frozen boundary and enumeration record, and report the update;
+2. the expansion introduces a new independently deliverable goal or changes the
+   charter intent - return `DECISION REQUIRED`.
+
+An expansion under rule 1 corrects the frozen boundary toward unchanged charter
+semantics; it is not a capability-boundary change under the paragraph above and
+does not by itself start a new artifact generation.
+
 Do not:
 
 - solve an untriggered WATCH;

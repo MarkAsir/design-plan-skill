@@ -70,14 +70,19 @@ and artifact generation. Git HEAD alone is insufficient.
 
 Before and after a modifier, independently inventory and hash editable paths and
 existing changed paths. Derive the mutation diff; do not trust the modifier's
-path report. Unexpected paths stop remediation and trigger boundary review.
+path report. Unexpected paths stop remediation and trigger boundary review. A
+path recorded in an authorized closure-expansion repair's boundary update is
+expected, not unexpected; require that written justification with the update.
 
 Any mutation invalidates readiness and certification on the old snapshot. Mark
 the affected decision-chain obligations and all global invariants
 `INVALIDATED`. A root-preserving mutation does not erase completed blind
 discovery for the current generation. A change to the Acceptance Kernel,
 artifact boundary, applicable rules/profile, or a key mechanism starts a new
-generation and requires new discovery.
+generation and requires new discovery. An authorized closure-expansion repair
+that corrects the boundary toward unchanged charter semantics is not such a
+change: it records a boundary update, keeps the current generation, and follows
+the existing cadence for post-blind mutations.
 
 ## Convergence trend
 
@@ -138,9 +143,11 @@ state, never READY.
 
 ## Final blind discovery lifecycle
 
-Use the mandatory coverage partitions frozen for the run. One blind auditor
-processes them sequentially; do not create one agent per partition. After each
-partition, atomically persist a checkpoint with:
+Use the mandatory coverage partitions frozen for the run; they must include a
+boundary-verification partition that re-derives the closure enumeration from
+the complete evidence surface and compares it with the frozen record. One blind
+auditor processes them sequentially; do not create one agent per partition.
+After each partition, atomically persist a checkpoint with:
 
 ```text
 schema_version, run_id, snapshot digest, L1 digest, gate, profile, status, attempt

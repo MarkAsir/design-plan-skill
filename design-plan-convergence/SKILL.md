@@ -72,8 +72,37 @@ snapshot and boundary version
 ```
 
 “Full boundary” means the frozen charter, applicable rules, and complete impact
-chains, not the whole repository. Verify current facts from code, configuration,
-tests, CI, or runtime evidence; do not infer them from target documents.
+chains, not the whole repository. A declared file list freezes one unverified
+inventory pass and deterministically reproduces whatever that pass missed, so
+freeze contract surfaces by semantic impact:
+
+1. **DIRECT roots**: contract surfaces mechanically derived from the primary
+   artifacts (for OpenSpec, the main specs its MODIFIED/REMOVED Requirements
+   resolve to).
+2. **Closure**: contracts sharing a semantic resource with a DIRECT root - the
+   same literal, stable identifier or term, fact-source reference, or behavior
+   constraint locked by a second contract.
+3. **Enumeration**: derive the closure by fixed-string search over every
+   authoritative contract store, never by memory or session anchoring. Keys
+   are mechanical: headings and stable IDs in delta scope, the literal values
+   the change modifies, and external IDs or paths referenced verbatim in
+   DIRECT-root content. Record the scanned store set, the key set, admitted
+   members with the shared resource named, and a one-line exclusion summary.
+4. **Floor, not ceiling**: the closure is a mandatory minimum. Confirm a
+   mechanical hit as a member unless it can be excluded mechanically; semantic
+   judgment may reject coincidence but never invent or silently drop
+   membership. Unrelated over-inclusion may be dropped and later read as
+   supplementary evidence.
+5. **Replay**: the enumeration record is part of the frozen boundary. Re-audit
+   and certification replay it on the same snapshot; a divergent replay or a
+   missing DIRECT-root key is itself a finding.
+
+Primary artifacts and non-contract evidence keep their existing freeze
+mechanics. When no contract store exists beyond the declared artifact set,
+record that fact; the enumeration obligation is satisfied by the declared set.
+
+Verify current facts from code, configuration, tests, CI, or runtime evidence;
+do not infer them from target documents.
 
 ## Run the OpenSpec preflight
 
@@ -115,7 +144,9 @@ Apply this bounded textual trace only when the delta contains `MODIFIED` or
 Pure `ADDED` new-capability deltas and bug fixes with no spec change skip this
 OpenSpec-specific textual trace, but never skip otherwise applicable gate
 lenses. Do not extend this adapter into inferred shared-semantic-resource or
-unmentioned-Requirement analysis. This limit scopes only the adapter's candidate
+unmentioned-Requirement analysis. The freeze-time closure enumeration under
+"Freeze the boundary" is mechanical fixed-string search with recorded keys and
+is not the inferred analysis prohibited here; the two coexist. This limit scopes only the adapter's candidate
 generation; it does not suppress conflicts directly evidenced while applying
 the general lenses.
 
@@ -133,7 +164,7 @@ At `PLAN READY`, audit the plan against frozen upstream design through:
 1. **Dependency**: outputs exist before use; environments, owners, and permissions are ordered.
 2. **Granularity**: tasks split by behavioral result, compatibility phase, or failure boundary, not file or line count.
 3. **Risk**: critical sequencing, destructive actions, compatibility, rollback, and current-gate assurance slices are explicit.
-4. **Coverage**: every approved contract maps to work and verification; every task maps back to an approved contract.
+4. **Coverage**: every approved contract maps to work and verification; every task maps back to an approved contract. When applicable rules contain process-class declarations, each declared stage must map to a plan step or an explicitly recorded orchestrator-held owner; an unmapped stage is `REQUIRED`. With no such declarations, record the check `NOT_APPLICABLE` and continue.
 5. **Feasibility**: current paths, symbols, interfaces, tools, cwd, prerequisites, commands, and oracles are credible.
 
 Do not import a global “cover every edge case” objective. Apply the bounded
@@ -233,8 +264,11 @@ ledger, manifest, attestation, or report is required.
 - If it finds no `BLOCKER` or `REQUIRED` and the snapshot stays unchanged, it is also the final audit; do not repeat it.
 - After mutation, inspect the exact diff plus the complete affected decision chain, siblings, removed semantics, and new mechanisms.
 - Upgrade an intermediate review to full after a gate, boundary, rule, profile, generation, or key mechanism changes.
-- In a standalone re-audit, perform one blind full audit on the stable repaired
-  snapshot. Under `design-plan-convergence-loop`, follow its frozen cadence:
+- In a standalone re-audit, perform one blind audit on the stable repaired
+  snapshot over the complete evidence surface - every authoritative contract
+  store, applicable rules, and the frozen artifact set, not the whole
+  repository - so a wrongly frozen boundary cannot validate itself. Under
+  `design-plan-convergence-loop`, follow its frozen cadence:
   one final blind discovery per artifact generation, then mandatory closed-world
   certification. Reuse a complete zero-blocking blind synthesis only on its
   unchanged snapshot; after post-blind root-preserving repairs or another

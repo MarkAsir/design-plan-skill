@@ -27,6 +27,8 @@ Repair only confirmed plan-gate defects such as:
 - a task too large to yield one stable behavioral result, or too fragmented to verify independently;
 - missing current-gate risk sequencing, compatibility phase, rollback/fail-closed responsibility;
 - missing requirement-to-task or task-to-requirement mapping;
+- a declared process-class convention mapping to no plan step and no recorded
+  orchestrator-held owner, repaired by adding the step or the ownership record;
 - infeasible cwd, tool, command, prerequisite, expected result, or oracle;
 - test responsibility not routed to unit, integration, E2E, implementation verification, or release;
 - unresolved placeholder that transfers a frozen decision to the executor.

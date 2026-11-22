@@ -31,6 +31,7 @@ Supported document formats include:
 - Explicit gates: supports `DESIGN READY` and `PLAN READY` without automatically entering implementation or release gates.
 - Risk profiles: defaults to `AUTO` and also supports `LEAN` and `ASSURANCE`; deeper review is limited to high-risk slices such as security, data, compatibility, concurrency, and rollback.
 - Evidence isolation: uses the current snapshot, path state, file hashes, rule snapshots, and external fact revisions instead of treating old reports or remediation claims as current facts.
+- Semantic impact boundary: contract surfaces are frozen by a programmatic closure enumeration over every authoritative contract store, with recorded keys, floor-not-ceiling semantics, and replay on re-audit; blind discovery runs on the complete evidence surface to detect boundary-freezing defects, and an authorized expansion repair may complete an unchanged charter goal.
 - Finding routing: distinguishes `BLOCKER`, `REQUIRED`, `CONCERN`, `WATCH`, `NEXT-STAGE NOTE`, `OUT OF SCOPE`, `REJECTED`, and related dispositions.
 - Scope control: does not modify implementation, tests, external systems, or frozen upstream decisions. The remediation skill produces only `CANDIDATE CLOSED`; an independent audit confirms final closure.
 - Stage-appropriate verification: design review retains behavior, acceptance scenarios, and verification ownership; plan review checks paths, dependencies, ordering, commands, and stable oracles without presenting future execution as completed work.
@@ -118,7 +119,7 @@ The review follows the full chain from evidence to contract, decision, work, ver
 | Dependency  | Whether every output exists before it is used, and environments, permissions, owners, and phase ordering are credible.                                                         |
 | Granularity | Whether each task has one behavioral result, a stable intermediate state, and a usable verification oracle; tasks are split at behavior, compatibility, or failure boundaries. |
 | Risk        | Whether destructive actions, compatibility boundaries, trust boundaries, production activation, rollback, and fail-closed behavior have safe sequencing and ownership.         |
-| Coverage    | Whether every approved contract maps to implementation work and verification, and every task traces back to an approved contract.                                              |
+| Coverage    | Whether every approved contract maps to implementation work and verification, every task traces back to an approved contract, and — when applicable rules declare process stages — every declared stage maps to a plan step or a recorded owner.                                              |
 | Feasibility | Whether paths, symbols, interfaces, tools, working directories, prerequisites, commands, expected results, and failure interpretation are valid today.                         |
 
 When the frozen scope authoritatively includes UI/UX behavior, the audit also

@@ -21,6 +21,16 @@ L1 view of current user decisions and concern acceptances. Do not seed it with
 finding identities, historical counts, old reports, modifier prose, expected
 answers, or candidate verdicts.
 
+A blind audit runs on the complete evidence surface: every authoritative
+contract store, applicable rules, and the frozen artifact set, not the whole
+repository. Its open-ended duty includes detecting boundary-freezing defects,
+because a boundary under suspicion cannot validate itself. Classify what it
+finds outside the frozen boundary as a boundary or impact-surface definition
+defect, then route it normally: a missed closure member follows the
+expansion-repair authority contract in remediation; an out-of-closure
+independent deliverable is `DECISION REQUIRED`. Discovery never authorizes a
+repair by itself.
+
 Freeze the blind result, then reconcile prior finding identities on the same
 unchanged snapshot. If the snapshot changes, discard the verdict as readiness
 evidence. Under `design-plan-convergence-loop`, retain only discovery-lineage
@@ -82,7 +92,8 @@ verdict to its source snapshot.
 - One initial full-boundary audit.
 - If it is clean and unchanged, it is final.
 - After mutation, exact diff plus complete affected decision chain, siblings, removed semantics, and new mechanisms.
-- One blind final full-boundary audit on a stable standalone repaired snapshot.
+- One blind final audit on a stable standalone repaired snapshot, run over the
+  complete evidence surface as defined under "Blind audit and reconciliation".
 - Under `design-plan-convergence-loop`, use one final blind discovery per
   artifact generation followed by mandatory closed-world certification. Reuse
   a complete zero-blocking blind synthesis only on its unchanged snapshot;

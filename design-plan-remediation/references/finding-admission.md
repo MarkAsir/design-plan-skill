@@ -33,6 +33,7 @@ and closure evidence.
 | low-probability contained observation | `WATCH` | none |
 | later-stage work | `NEXT-STAGE NOTE` | none |
 | independently deliverable outside charter | `OUT OF SCOPE` | none |
+| confirmed closure miss needs scope expansion | authorized expansion repair when it completes the unchanged charter goal, else `DECISION REQUIRED` | allowlisted planning artifacts plus the recorded boundary and enumeration update |
 | missing authority, acceptance, or decision | `DECISION REQUIRED` | none |
 | plan invalidates frozen design | `UPSTREAM DESIGN REOPEN REQUIRED` | none |
 | all predicates pass | root-cause repair batch | allowlisted planning artifacts only |

@@ -35,7 +35,8 @@ read-only evidence boundary
 charter, scope, Non-Goals, must-not-change behavior
 frozen decisions, accepted risks, unresolved decisions
 applicable rules and artifact profile
-Acceptance Kernel, DIRECT contract roots, and approved boundary semantics
+Acceptance Kernel, DIRECT contract roots, semantic impact closure enumeration
+record, and approved boundary semantics
 applicable defect classes, coverage obligations, and global invariants
 completion criteria and current snapshot
 complexity class, soft time budget, and mandatory coverage partitions
@@ -45,7 +46,10 @@ The Acceptance Kernel is the frozen charter, scope, Non-Goals, decisions,
 DIRECT roots, boundary semantics, risk profile, and applicable rules that define
 the current review space. Start a new artifact generation only when this kernel,
 the artifact boundary, or a key mechanism changes. A root-preserving repair or
-a justified DERIVED contract does not start a new generation.
+a justified DERIVED contract does not start a new generation. An authorized
+closure-expansion repair under remediation corrects the frozen boundary toward
+unchanged charter semantics; it updates the boundary and enumeration record
+with a written justification and does not by itself start a new generation.
 
 Gate priority:
 
@@ -93,6 +97,7 @@ Route without mutation:
 | low-probability contained observation | `WATCH` |
 | work belongs to development, integration, verification, or release | `NEXT-STAGE NOTE` |
 | separately deliverable work is outside the charter | `OUT OF SCOPE` |
+| missed DIRECT landing point needs scope expansion | authorized expansion repair when it completes the unchanged charter goal (see remediation), else `DECISION REQUIRED` |
 | plan finding invalidates frozen design | `UPSTREAM DESIGN REOPEN REQUIRED` |
 
 Do not rerun an unchanged blocker. Resume only after a decision, environment
@@ -164,9 +169,15 @@ unfinished partitions. Resume only on a matching snapshot.
 ### 4. Final blind discovery
 
 After any mutation and convergence to `B = 0`, `R = 0`, run one blind
-full-boundary discovery audit for the current artifact generation, then
-reconcile its finding identities on that snapshot. This is the last
-open-ended search for omitted current-gate obligations in that generation.
+discovery audit for the current artifact generation on the complete evidence
+surface - every authoritative contract store, applicable rules, and the frozen
+artifact set, not the whole repository - then reconcile its finding identities
+on that snapshot. This is the last open-ended search for omitted current-gate
+obligations in that generation, and its particular duty is detecting
+boundary-freezing defects: a boundary under suspicion cannot validate itself.
+Classify findings outside the frozen boundary as boundary or impact-surface
+definition defects and route them normally; discovery never authorizes a
+repair by itself.
 Admit and repair valid findings automatically. Later root-preserving mutations
 do not repeat blind discovery; they proceed to closed-world certification, with
 a fresh whole-artifact scan when the certification escalation rules require it.
