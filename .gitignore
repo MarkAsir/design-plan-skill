@@ -1,0 +1,12 @@
+# 操作系统本地产物
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# 编辑器本地目录
+.vscode/
+.idea/
+
+# Claude Code 个人本地配置（不入库；团队共享的 .claude/settings.json 保持追踪）
+.claude/settings.local.json
+CLAUDE.md
