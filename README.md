@@ -78,8 +78,13 @@ Apply the bounded UI/UX planning profile only to in-scope user-visible behavior;
 When the frozen closure enumeration needs literal hits over contract stores, the auditor may run the bundled scanner once with every store and key. Example (run from the audited project root; the parameters match the bundled test suite):
 
 ```powershell
-python <audit-skill-dir>\scripts\scan_contracts.py --store 主规格 --store "补充 规格" --key AUTH-7 --key 登录 --key AUTH-7 --key 缺失
+# $auditSkill points at the audit skill directory (the folder holding SKILL.md).
+# It may contain spaces, e.g. "$env:USERPROFILE\.claude\skills\design-plan-convergence".
+$auditSkill = "C:\path with spaces\design-plan-convergence"
+python (Join-Path $auditSkill 'scripts/scan_contracts.py') --store 主规格 --store "补充 规格" --key AUTH-7 --key 登录 --key AUTH-7 --key 缺失
 ```
+
+Never pass credentials or secret values as keys: every key is echoed verbatim in the JSON output (hits and unmatched keys), so a secret would be returned in the report. Prefer public stable identifiers and paths; if a needed key would expose a secret, gather that evidence by the existing manual workflow or mark it `UNVERIFIED`.
 
 It prints one JSON document with per-store file counts, literal hit positions, and unmatched keys. Exit 2 means invalid arguments; exit 1 means a store could not be enumerated or read, and no partial result is published. The scan proves only that the named files were searched with the named keys; scope correctness, context read-back, and the semantic checks remain the auditor's responsibility.
 

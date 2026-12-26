@@ -93,8 +93,12 @@ def _canonical_stores(raw_paths):
         seen.add(resolved)
         canonical.append((raw, resolved))
     for index, (_, outer) in enumerate(canonical):
+        # A filesystem root (e.g. "C:\", "/") already ends with a separator,
+        # so only append one when it is missing; otherwise the prefix can
+        # never match and the overlap check silently fails for roots.
+        prefix = outer if outer.endswith(os.sep) else outer + os.sep
         for inner_index, (_, inner) in enumerate(canonical):
-            if inner_index != index and inner.startswith(outer + os.sep):
+            if inner_index != index and inner.startswith(prefix):
                 raise UsageError(
                     "store directories must not overlap: %r is inside %r"
                     % (inner, outer)
@@ -177,6 +181,13 @@ def _walk_error(error):
 
 def _scan_store(store_id, display_path, canonical_path, keys):
     """Scan one store; return (file_count, hits). Raises CoverageError."""
+    # The store root itself gets the same link-safety check as every nested
+    # entry, judged from the given path (lstat-based) without resolving the
+    # link target first.
+    if _is_unsafe_link(canonical_path):
+        raise CoverageError(
+            display_path, "store root is a link or junction and cannot be traversed safely"
+        )
     if not os.path.exists(canonical_path):
         raise CoverageError(display_path, "store directory does not exist")
     if not os.path.isdir(canonical_path):

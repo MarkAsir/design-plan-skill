@@ -91,7 +91,12 @@ freeze contract surfaces by semantic impact:
    When Python 3.10+ is available, run the bundled one-pass scanner once per
    freeze over every store and key:
    `python <audit-skill-dir>/scripts/scan_contracts.py --store <dir> ... --key <literal> ...`
-   (a literal starting with a dash is passed as `--key=-x`). It exits 0 with
+   (a literal starting with a dash is passed as `--key=-x`). Never pass
+   credentials or secret values as keys: every key is echoed verbatim in the
+   hits and unmatched keys, so a secret would be returned in the report.
+   Prefer public stable identifiers and paths; if a needed key would expose
+   a secret, gather that evidence by the existing manual workflow or mark it
+   `UNVERIFIED`. It exits 0 with
    one JSON document listing `stores` with per-store file counts, literal
    `hits` (`store_id`, `path`, `line`, `key`), `file_count`, `key_count`,
    and `unmatched_keys`; exit 2 means invalid arguments; exit 1 means a

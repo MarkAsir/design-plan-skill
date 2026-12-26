@@ -380,6 +380,62 @@ class ScanContractsTestCase(unittest.TestCase):
                 code, out, err = self._run_main(["--store", ".", "--key", "AUTH-7"], root)
             self._assert_incomplete(code, out, err)
 
+    def test_store_root_link_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            _make_sample(root)
+            linked = os.path.join(root, "linked_root")
+            os.makedirs(linked)
+            with open(os.path.join(linked, "inner.txt"), "w", encoding="utf-8") as fh:
+                fh.write("AUTH-7\n")
+            self._create_link(linked, os.path.join(root, "linked_root_jn"))
+            # The link/junction itself is passed directly as the second store.
+            # The first store already produced hits, so no partial result may
+            # ship when the link root is refused.
+            proc = self._run_cli(
+                SAMPLE_STORE_ARGS + ["--store", "linked_root_jn", "--key", "AUTH-7"],
+                root,
+            )
+            self.assertEqual(proc.returncode, 1)
+            self.assertEqual(proc.stdout, b"")
+            self.assertNotEqual(proc.stderr.strip(), b"")
+
+    def test_filesystem_root_overlap_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            _make_sample(root)
+            drive, _rest = os.path.splitdrive(root)
+            fs_root = drive + os.sep if drive else os.sep
+            walk_calls = []
+
+            def counting_walk(*args, **kwargs):
+                walk_calls.append(args)
+                return iter(())
+
+            # The filesystem root contains every other store. Both argument
+            # orders must fail argument validation before any traversal; the
+            # walk guard proves the root itself is never enumerated.
+            for stores in ([fs_root, "主规格"], ["主规格", fs_root]):
+                args = ["--store", stores[0], "--store", stores[1], "--key", "AUTH-7"]
+                with self.subTest(stores=stores):
+                    with mock.patch.object(
+                        scan_contracts.os, "walk", side_effect=counting_walk
+                    ):
+                        code, out, err = self._run_main(args, root)
+                    self.assertEqual(code, 2)
+                    self.assertEqual(out, "")
+                    self.assertNotEqual(err.strip(), "")
+                    self.assertEqual(walk_calls, [])
+                    walk_calls.clear()
+
+    def test_sibling_prefix_stores_do_not_overlap(self):
+        with tempfile.TemporaryDirectory() as root:
+            _make_sample(root)
+            _write_tree(root, {os.path.join("主规格2", "乙.txt"): ["AUTH-7"]})
+            payload, _proc, _text = self._run_cli_json(
+                ["--store", "主规格", "--store", "主规格2", "--key", "AUTH-7"], root
+            )
+            self.assertEqual(len(payload["stores"]), 2)
+            self.assertEqual(payload["file_count"], 3)
+
     # --- section 5.2 ---------------------------------------------------------
 
     def _independent_per_key_scan(self, root, stores, keys, counter):

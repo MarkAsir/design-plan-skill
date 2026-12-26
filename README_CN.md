@@ -76,8 +76,13 @@
 当冻结的闭包枚举需要契约库的字面命中时，审核者可用自带脚本一次传入全部目录和键。示例（在待审项目根目录执行；参数与自带测试一致）：
 
 ```powershell
-python <审核技能目录>\scripts\scan_contracts.py --store 主规格 --store "补充 规格" --key AUTH-7 --key 登录 --key AUTH-7 --key 缺失
+# $auditSkill 指向审核技能目录（存放 SKILL.md 的目录），路径可含空格，
+# 例如 "$env:USERPROFILE\.claude\skills\design-plan-convergence"。
+$auditSkill = "C:\带空格的路径\design-plan-convergence"
+python (Join-Path $auditSkill 'scripts/scan_contracts.py') --store 主规格 --store "补充 规格" --key AUTH-7 --key 登录 --key AUTH-7 --key 缺失
 ```
+
+禁止把凭证或秘密值当作检索键：每个键都会原样出现在 JSON 输出（命中与未命中列表）中，秘密值会随报告返回。优先使用可公开的稳定标识和路径；如必需的键会暴露秘密值，改按原有完整人工流程取证，或标记为 `UNVERIFIED`。
 
 脚本输出一个 JSON 文档，包含各目录文件数、命中位置和未命中键。退出码 2 表示参数无效；退出码 1 表示某目录无法枚举或读取，此时不发布部分结果。扫描结果只证明这些文件按这些键检索过；范围正确性、上下文回读和语义检查仍由审核者负责。
 
