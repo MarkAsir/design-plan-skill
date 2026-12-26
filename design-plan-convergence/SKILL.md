@@ -88,14 +88,36 @@ freeze contract surfaces by semantic impact:
    the change modifies, and external IDs or paths referenced verbatim in
    DIRECT-root content. Record the scanned store set, the key set, admitted
    members with the shared resource named, and a one-line exclusion summary.
+   When Python 3.10+ is available, run the bundled one-pass scanner once per
+   freeze over every store and key:
+   `python <audit-skill-dir>/scripts/scan_contracts.py --store <dir> ... --key <literal> ...`
+   (a literal starting with a dash is passed as `--key=-x`). It exits 0 with
+   one JSON document listing `stores` with per-store file counts, literal
+   `hits` (`store_id`, `path`, `line`, `key`), `file_count`, `key_count`,
+   and `unmatched_keys`; exit 2 means invalid arguments; exit 1 means a
+   store could not be enumerated or read and no partial result is published.
+   The scanner proves only that the named files were searched with the named
+   keys: read back the matching context, admit members by shared semantic
+   resources, record exclusions, and keep applying the semantic checks when
+   there are zero hits. Do not pass an empty directory to manufacture
+   success. If the tool, Python, or the scan fails, first fix the input;
+   otherwise gather evidence by the original complete workflow and mark
+   scope that cannot be covered `UNVERIFIED` - never issue READY while a
+   current-gate proof is missing.
 4. **Floor, not ceiling**: the closure is a mandatory minimum. Confirm a
    mechanical hit as a member unless it can be excluded mechanically; semantic
    judgment may reject coincidence but never invent or silently drop
    membership. Unrelated over-inclusion may be dropped and later read as
    supplementary evidence.
 5. **Replay**: the enumeration record is part of the frozen boundary. Re-audit
-   and certification replay it on the same snapshot; a divergent replay or a
-   missing DIRECT-root key is itself a finding.
+   and certification replay it on the corresponding snapshot with the same
+   store and key sets - rerun the scanner, or the original manual enumeration
+   when no tool is available - and check for missing DIRECT-root keys and
+   divergent results; either is itself a finding. Blind auditors derive the
+   enumeration independently from the raw artifacts and applicable rules
+   first and compare with the frozen record only afterwards; never constrain
+   a blind audit with the initial hit list, historical findings, or
+   remediation reports. Tool conclusions do not carry across snapshots.
 
 Primary artifacts and non-contract evidence keep their existing freeze
 mechanics. When no contract store exists beyond the declared artifact set,

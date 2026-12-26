@@ -30,6 +30,7 @@
 - 风险分层：默认 `AUTO`，也支持 `LEAN` 和 `ASSURANCE`；只对安全、数据、兼容性、并发、回滚等高风险切片加深审核。
 - 证据隔离：基于当前快照、路径状态、文件哈希、规则快照和外部事实版本，避免把旧报告或整改声明当成当前事实。
 - 语义影响面边界：契约面通过对全部权威契约 store 的程序性闭包枚举冻结，键集落盘、下限而非上限、复审可重放；盲审发现运行在完整证据面上以检测边界冻结缺陷，经授权的扩围修复可以补全未改变的章程目标。
+- 一次批量契约检索：审核技能自带一个只读 Python 脚本（`scripts/scan_contracts.py`，仅标准库），对每个权威契约 store 只扫描一遍即可得到全部固定字符串命中位置和未命中键，结果以 JSON 输出。Python 为可选依赖：没有 Python 时，审核按原有完整人工流程取证。
 - 发现分流：区分 `BLOCKER`、`REQUIRED`、`CONCERN`、`WATCH`、`NEXT-STAGE NOTE`、`OUT OF SCOPE`、`REJECTED` 等状态。
 - 范围控制：不修改实现、测试、外部系统或冻结的上游决策；整改工具只交付 `CANDIDATE CLOSED`，最终关闭由独立审核确认。
 - 阶段正确的验证：设计阶段保留行为、验收场景和验证责任；计划阶段检查路径、依赖、顺序、命令和稳定 oracle，不把未来执行结果伪装成已完成。
@@ -69,6 +70,16 @@
 使用 $design-plan-convergence 审核 <design-or-plan-path>，选择对应的文档门禁。
 仅对冻结范围内的用户可见行为应用有界 UI/UX 规划 profile；不生成视觉产物，也不扩展到前端实现。
 ```
+
+### 一次批量契约检索
+
+当冻结的闭包枚举需要契约库的字面命中时，审核者可用自带脚本一次传入全部目录和键。示例（在待审项目根目录执行；参数与自带测试一致）：
+
+```powershell
+python <审核技能目录>\scripts\scan_contracts.py --store 主规格 --store "补充 规格" --key AUTH-7 --key 登录 --key AUTH-7 --key 缺失
+```
+
+脚本输出一个 JSON 文档，包含各目录文件数、命中位置和未命中键。退出码 2 表示参数无效；退出码 1 表示某目录无法枚举或读取，此时不发布部分结果。扫描结果只证明这些文件按这些键检索过；范围正确性、上下文回读和语义检查仍由审核者负责。
 
 ### 多轮审核与整改
 
@@ -148,7 +159,9 @@
 
 ## 安装
 
-本项目是纯 skill 文档包，不引入额外运行时依赖。将三个目录复制到 skill 运行器识别的技能目录即可；不要只安装 `convergence-loop`，因为闭环依赖审核和整改两个角色。
+将三个目录复制到 skill 运行器识别的技能目录即可；不要只安装 `convergence-loop`，因为闭环依赖审核和整改两个角色。
+
+审核技能自带一个可选辅助脚本 `design-plan-convergence/scripts/scan_contracts.py`，需要 Python 3.10+ 且仅使用标准库。脚本随审核技能目录一起分发，上面的复制操作会自动带上它。没有 Python 时技能仍然完整可用：审核按原有完整人工流程取证，无法补齐的范围标为 `UNVERIFIED`，而不是给出 READY。
 
 ### Codex（Windows PowerShell）
 
@@ -175,7 +188,8 @@ cp -R design-plan-convergence design-plan-convergence-loop design-plan-remediati
 design-plan-convergence/
 ├── SKILL.md
 ├── agents/openai.yaml
-└── references/
+├── references/
+└── scripts/scan_contracts.py
 design-plan-convergence-loop/
 ├── SKILL.md
 ├── agents/openai.yaml

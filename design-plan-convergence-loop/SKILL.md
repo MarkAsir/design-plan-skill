@@ -88,6 +88,48 @@ finding. Send the remaining active `BLOCKER` and `REQUIRED` findings to
 remediation. The modifier must recheck admission and edit root-cause batches,
 not blindly apply suggested wording. Any mutation invalidates earlier readiness.
 
+Before every remediation handoff, judge from existing evidence and record the
+conclusion in the existing finding records; add no per-round mandatory form,
+and do not rerun the audit for this check:
+
+1. **Current responsibility**: the auditor named the specific contract or
+   rule the current snapshot violates, a reachable error, and why it must be
+   resolved at this gate. A preference for wording, local algorithms, or
+   fixture organization that cannot change approved behavior, execution
+   order, or acceptance results follows the existing routing rules and never
+   edits the document on its own. Claims without evidence are handled by
+   their fact status, not uniformly downgraded to later reminders.
+2. **Late-found issues**: for anything first raised after the initial audit,
+   record the minimum correction, whether a repair introduced it, and why the
+   earlier pass missed it; state honestly when the earlier miss cannot be
+   explained. Never downgrade a proved finding because the miss is
+   unexplained. An unchanged blocker without new evidence does not start the
+   same repair again.
+3. **Audit versus certification**: the certifier reconciles every historical
+   blocker, rechecks invalidation obligations with their affected decision
+   chains, accepted and routed dispositions, validators, and snapshot
+   bindings. A known failed obligation is `FAIL_KNOWN_OBLIGATION`; only a
+   reachable counterexample proving a coverage escape is `COVERAGE_ESCAPE`,
+   repaired per the original rules. The certifier never adds open-ended
+   search rounds of its own.
+4. **Mutation authority**: only still-valid, authorized `BLOCKER` or
+   `REQUIRED` findings go to remediation, which rechecks admission in its own
+   intake. A plan finding that invalidates the frozen design returns
+   `UPSTREAM DESIGN REOPEN REQUIRED` instead of editing the plan. Missing
+   authority, new product decisions, and boundary violations follow the
+   existing routing and necessity-proof rules.
+
+These dispatch paths are fixed acceptance conditions; each applies only when
+its other necessary conditions hold:
+
+| Scenario | Required action | Forbidden action |
+|---|---|---|
+| Initial coverage complete, no blockers, snapshot unchanged | finish through the initial-audit completion path | dispatch a duplicate audit |
+| Repairs happened and post-impact-review blockers returned to zero | run one final independent blind audit in the current generation and seal it before reconciliation | close from the modifier's claims |
+| Final blind audit adds no blockers; checkpoints, synthesis, identity, snapshot, bindable evidence, and no escalation all hold | certify through `REUSED_BLIND_SYNTHESIS` with the required reconciliation | skip certification or redo a deep audit without cause |
+| Target artifacts changed after the blind audit, same generation | recheck whole-artifact consistency with `FRESH_WHOLE_ARTIFACT_SCAN` | shrink certification by modified line count, or restart blind discovery for this change alone |
+| Blind audit still running or a mandatory partition is unfinished | poll or checkpoint per the existing deadlines and return `AUDIT INCOMPLETE — RESUME REQUIRED` when needed | substitute coordinator review, or countersign an unfinished blind audit with a consistency scan |
+
 Route without mutation:
 
 | Condition | Result |
@@ -220,6 +262,13 @@ Independence is from the modifier and its closure claims; it does not require a
 different read-only agent from final blind discovery. That auditor may become
 the certifier only after sealing its blind verdict and receiving the active
 ledger.
+
+Apply the same pre-handoff judgments fixed in "Admit and repair" - current
+responsibility, late-found issue accounting, audit-versus-certification
+separation, and mutation authority - before certifying. Certification
+reconciles known obligations on the frozen evidence; it never becomes a new
+round of open-ended search, and only a reachable counterexample may turn a
+failure into `COVERAGE_ESCAPE`.
 
 Reuse the sealed blind cross-partition synthesis as global-invariant evidence
 only when all of these hold:

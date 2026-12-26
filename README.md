@@ -32,6 +32,7 @@ Supported document formats include:
 - Risk profiles: defaults to `AUTO` and also supports `LEAN` and `ASSURANCE`; deeper review is limited to high-risk slices such as security, data, compatibility, concurrency, and rollback.
 - Evidence isolation: uses the current snapshot, path state, file hashes, rule snapshots, and external fact revisions instead of treating old reports or remediation claims as current facts.
 - Semantic impact boundary: contract surfaces are frozen by a programmatic closure enumeration over every authoritative contract store, with recorded keys, floor-not-ceiling semantics, and replay on re-audit; blind discovery runs on the complete evidence surface to detect boundary-freezing defects, and an authorized expansion repair may complete an unchanged charter goal.
+- One-pass contract scan: the audit skill bundles a read-only Python script (`scripts/scan_contracts.py`, standard library only) that searches every authoritative contract store for exact key literals in a single pass per file and reports hit positions and unmatched keys as JSON. Python is optional: without it, the audit gathers the same evidence by the complete manual workflow.
 - Finding routing: distinguishes `BLOCKER`, `REQUIRED`, `CONCERN`, `WATCH`, `NEXT-STAGE NOTE`, `OUT OF SCOPE`, `REJECTED`, and related dispositions.
 - Scope control: does not modify implementation, tests, external systems, or frozen upstream decisions. The remediation skill produces only `CANDIDATE CLOSED`; an independent audit confirms final closure.
 - Stage-appropriate verification: design review retains behavior, acceptance scenarios, and verification ownership; plan review checks paths, dependencies, ordering, commands, and stable oracles without presenting future execution as completed work.
@@ -71,6 +72,16 @@ For a design or plan with explicit UI/UX scope:
 Use $design-plan-convergence to audit <design-or-plan-path> at the appropriate document gate.
 Apply the bounded UI/UX planning profile only to in-scope user-visible behavior; do not generate visual artifacts or expand into frontend implementation.
 ```
+
+### One-pass contract scan
+
+When the frozen closure enumeration needs literal hits over contract stores, the auditor may run the bundled scanner once with every store and key. Example (run from the audited project root; the parameters match the bundled test suite):
+
+```powershell
+python <audit-skill-dir>\scripts\scan_contracts.py --store 主规格 --store "补充 规格" --key AUTH-7 --key 登录 --key AUTH-7 --key 缺失
+```
+
+It prints one JSON document with per-store file counts, literal hit positions, and unmatched keys. Exit 2 means invalid arguments; exit 1 means a store could not be enumerated or read, and no partial result is published. The scan proves only that the named files were searched with the named keys; scope correctness, context read-back, and the semantic checks remain the auditor's responsibility.
 
 ### Multi-round audit and remediation
 
@@ -154,7 +165,9 @@ Implementation, integration, deployment, release, and full E2E results belong to
 
 ## Installation
 
-This project is a pure skill document package and has no additional runtime dependencies. Copy all three directories into a skill directory recognized by your runner. Do not install only `convergence-loop`, because the loop depends on the audit and remediation roles.
+Copy all three directories into a skill directory recognized by your runner. Do not install only `convergence-loop`, because the loop depends on the audit and remediation roles.
+
+The audit skill bundles one optional helper script, `design-plan-convergence/scripts/scan_contracts.py`, which needs Python 3.10+ and only the standard library. The script ships inside the audit skill directory, so the copy above installs it automatically. The skills still work without Python: the audit then gathers the closure enumeration evidence by the complete manual workflow and marks scope that cannot be covered `UNVERIFIED` instead of issuing READY.
 
 ### Codex on Windows PowerShell
 
@@ -181,7 +194,8 @@ Restart or refresh the skill runner, then invoke the skills using the `$design-p
 design-plan-convergence/
 ├── SKILL.md
 ├── agents/openai.yaml
-└── references/
+├── references/
+└── scripts/scan_contracts.py
 design-plan-convergence-loop/
 ├── SKILL.md
 ├── agents/openai.yaml
